@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>AI Predictor</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Symptom Checker</title>
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <body>
+    <main class="container">
+        <h1 class="page-title">🩺 Symptom Checker</h1>
+        <p>Enter your symptoms separated by commas (e.g. fever, headache):</p>
+        
+        <div class="form-group">
+            <input type="text" id="symptomsInput" placeholder="e.g. fever, cough" />
+            <button class="btn" onclick="checkSymptoms()">Check</button>
+        </div>
+
+        <div id="results" class="results-container"></div>
+    </main>
+
+    <footer>
+        <p>&copy; 2025 AI Symptom Checker</p>
+    </footer>
+
+
+    <script>
+        async function checkSymptoms() {
+            const input = document.getElementById("symptomsInput").value;
+            const symptoms = input.split(',').map(s => s.trim()).filter(Boolean);
+
+            if (symptoms.length === 0) {
+                alert("Please enter at least one symptom.");
+                return;
+            }
+
+            const response = await fetch('/check_symptoms', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({symptoms})
+            });
+
+            const data = await response.json();
+
+            const resultsDiv = document.getElementById("results");
+            resultsDiv.innerHTML = "";
+
+            for (const [symptom, causes] of Object.entries(data)) {
+                const block = document.createElement('div');
+                block.className = "symptom-block";
+                block.innerHTML = `<strong>${symptom}:</strong> <ul>${causes.map(c => `<li>${c}</li>`).join('')}</ul>`;
+                resultsDiv.appendChild(block);
+            }
+        }
+    </script>
+</body>
+</html>
+

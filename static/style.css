@@ -1,0 +1,162 @@
+/* ====================
+   CSS Variables
+==================== */
+:root {
+  --primary-color: #007bff;
+  --primary-hover: #0056b3;
+  --border-color: #ced4da;
+  --gray-bg: #f1f3f5;
+  --text-dark: #343a40;
+  --text-muted: #6c757d;
+}
+
+/* ====================
+   Container
+==================== */
+.container {
+  max-width: 700px;
+  margin: 3rem auto;
+  padding: 2rem;
+  background-color: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+/* ====================
+   Page Title
+==================== */
+.page-title {
+  text-align: center;
+  margin-bottom: 1.5rem;
+  font-size: 2.2em;
+  color: var(--primary-color);
+}
+
+/* ====================
+   Form
+==================== */
+.form-group {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+input#symptomsInput {
+  flex: 1;
+  padding: 0.75rem;
+  font-size: 1em;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  transition: border-color 0.3s ease;
+}
+
+input#symptomsInput:focus {
+  border-color: var(--primary-color);
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+}
+
+/* ====================
+   Button
+==================== */
+button.btn {
+  background-color: var(--primary-color);
+  color: white;
+  border: none;
+  padding: 0.75rem 1.5rem;
+  font-size: 1em;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+button.btn:hover {
+  background-color: var(--primary-hover);
+}
+
+button.btn:focus {
+  outline: 2px dashed var(--primary-color);
+  outline-offset: 2px;
+}
+
+/* ====================
+   Results Section
+==================== */
+.results-container {
+  margin-top: 2rem;
+  max-width: 100%;
+  word-wrap: break-word;
+}
+
+.symptom-block {
+  background-color: var(--gray-bg);
+  padding: 1rem;
+  border-left: 5px solid var(--primary-color);
+  border-radius: 4px;
+  margin-bottom: 1rem;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.symptom-block:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.symptom-block strong {
+  color: var(--text-dark);
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
+.symptom-block ul {
+  padding-left: 1.2rem;
+  list-style: disc;
+  color: #495057;
+}
+
+/* ====================
+   Footer
+==================== */
+footer {
+  text-align: center;
+  padding: 2rem 1rem;
+  font-size: 0.9em;
+  background-color: var(--gray-bg);
+  margin-top: 3rem;
+  color: var(--text-muted);
+}
+
+/* ====================
+   Responsive Layout
+==================== */
+@media (max-width: 600px) {
+  .form-group {
+    grid-template-columns: 1fr;
+  }
+
+  button.btn {
+    width: 100%;
+  }
+
+  .page-title {
+    font-size: 1.6em;
+  }
+
+  .container {
+    margin: 2rem 1rem;
+    padding: 1.5rem;
+  }
+}
+
+/* ====================
+   Accessibility: Reduced Motion
+==================== */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+
