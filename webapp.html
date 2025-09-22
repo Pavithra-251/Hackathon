@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediPredict AI - 3D Disease & Medicine Prediction</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 50%, #9b59b6 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            perspective: 1200px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+            transform: translateZ(60px);
+            animation: float 8s ease-in-out infinite;
+        }
+
+        .header h1 {
+            font-size: 4rem;
+            color: white;
+            text-shadow: 0 15px 40px rgba(0,0,0,0.4);
+            margin-bottom: 15px;
+            background: linear-gradient(45deg, #fff, #e8f4fd, #dbeafe);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            font-size: 1.3rem;
+            color: rgba(255,255,255,0.9);
+            text-shadow: 0 3px 15px rgba(0,0,0,0.3);
+        }
+
+        .disclaimer {
+            background: rgba(255, 193, 7, 0.15);
+            border: 2px solid rgba(255, 193, 7, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+            text-align: center;
+        }
+
+        .disclaimer h3 {
+            color: #ffc107;
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+
+        .disclaimer p {
+            color: rgba(255,255,255,0.9);
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+
+        .prediction-card {
+            background: rgba(255,255,255,0.12);
+            backdrop-filter: blur(25px);
+            border-radius: 25px;
+            padding: 45px;
+            margin: 35px 0;
+            border: 1px solid rgba(255,255,255,0.25);
+            box-shadow: 0 25px 70px rgba(0,0,0,0.25);
+            transform: rotateX(8deg) rotateY(-8deg);
+            transition: all 0.4s ease;
+            transform-style: preserve-3d;
+        }
+
+        .prediction-card:hover {
+            transform: rotateX(0deg) rotateY(0deg) translateZ(30px);
+            box-shadow: 0 40px 100px rgba(0,0,0,0.35);
+        }
+
+        .symptoms-section {
+            margin-bottom: 35px;
+        }
+
+        .symptoms-section h3 {
+            color: white;
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            text-align: center;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        .symptoms-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .symptom-checkbox {
+            background: rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 15px;
+            border: 1px solid rgba(255,255,255,0.2);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            transform: translateZ(5px);
+            backdrop-filter: blur(15px);
+        }
+
+        .symptom-checkbox:hover {
+            background: rgba(255,255,255,0.2);
+            transform: translateZ(10px);
+        }
+
+        .symptom-checkbox.selected {
+            background: rgba(52, 152, 219, 0.3);
+            border-color: rgba(52, 152, 219, 0.5);
+            transform: translateZ(15px);
+        }
+
+        .symptom-checkbox input {
+            margin-right: 10px;
+            transform: scale(1.2);
+        }
+
+        .symptom-checkbox label {
+            color: white;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+        }
+
+        .additional-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            position: relative;
+            transform: translateZ(10px);
+        }
+
+        .input-group label {
+            display: block;
+            color: white;
+            font-weight: 600;
+            margin-bottom: 8px;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            background: rgba(255,255,255,0.15);
+            color: white;
+            font-size: 16px;
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255,255,255,0.3);
+            transition: all 0.3s ease;
+        }
+
+        .input-group input::placeholder {
+            color: rgba(255,255,255,0.7);
+        }
+
+        .input-group input:focus, .input-group select:focus {
+            outline: none;
+            background: rgba(255,255,255,0.25);
+            border-color: rgba(255,255,255,0.5);
+            transform: translateZ(8px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .predict-btn {
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+            color: white;
+            border: none;
+            padding: 20px 50px;
+            border-radius: 60px;
+            font-size: 20px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            box-shadow: 0 15px 40px rgba(231, 76, 60, 0.4);
+            transform: translateZ(25px);
+            display: block;
+            margin: 0 auto;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .predict-btn:hover {
+            transform: translateZ(35px) scale(1.08);
+            box-shadow: 0 25px 60px rgba(231, 76, 60, 0.6);
+        }
+
+        .predict-btn:active {
+            transform: translateZ(30px) scale(1.02);
+        }
+
+        .results-section {
+            margin-top: 50px;
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 0.6s ease;
+        }
+
+        .results-section.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .disease-predictions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .disease-card {
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 30px;
+            border: 1px solid rgba(255,255,255,0.2);
+            transform: rotateY(10deg) translateZ(15px);
+            transition: all 0.4s ease;
+            backdrop-filter: blur(20px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .disease-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .disease-card:hover::before {
+            left: 100%;
+        }
+
+        .disease-card:hover {
+            transform: rotateY(0deg) translateZ(25px);
+            background: rgba(255,255,255,0.15);
+        }
+
+        .disease-name {
+            color: white;
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .probability {
+            color: #3498db;
+            font-size: 2.5rem;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 20px;
+            text-shadow: 0 3px 15px rgba(52, 152, 219, 0.4);
+        }
+
+        .medicine-section {
+            background: rgba(46, 204, 113, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 15px;
+            border: 1px solid rgba(46, 204, 113, 0.3);
+        }
+
+        .medicine-section h4 {
+            color: #2ecc71;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+            text-align: center;
+        }
+
+        .medicine-list {
+            list-style: none;
+        }
+
+        .medicine-list li {
+            color: rgba(255,255,255,0.9);
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            font-size: 0.95rem;
+            position: relative;
+            padding-left: 25px;
+        }
+
+        .medicine-list li::before {
+            content: '💊';
+            position: absolute;
+            left: 0;
+            top: 8px;
+        }
+
+        .medicine-list li:last-child {
+            border-bottom: none;
+        }
+
+        .floating-elements {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .floating-element {
+            position: absolute;
+            color: rgba(255,255,255,0.08);
+            font-size: 2.5rem;
+            animation: floatAround 30s infinite linear;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            color: white;
+            font-size: 1.2rem;
+            margin: 30px 0;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid rgba(255,255,255,0.3);
+            border-top: 4px solid white;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateZ(60px) translateY(0px); }
+            50% { transform: translateZ(60px) translateY(-25px); }
+        }
+
+        @keyframes floatAround {
+            0% { transform: translateX(-150px) translateY(100vh) rotate(0deg); }
+            100% { transform: translateX(calc(100vw + 150px)) translateY(-150px) rotate(360deg); }
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2.8rem;
+            }
+           
+            .prediction-card {
+                padding: 30px;
+                transform: none;
+            }
+           
+            .symptoms-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .additional-info {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-elements">
+        <div class="floating-element" style="left: 5%; animation-delay: 0s;">🏥</div>
+        <div class="floating-element" style="left: 15%; animation-delay: 4s;">💊</div>
+        <div class="floating-element" style="left: 25%; animation-delay: 8s;">🩺</div>
+        <div class="floating-element" style="left: 35%; animation-delay: 12s;">🧬</div>
+        <div class="floating-element" style="left: 45%; animation-delay: 16s;">💉</div>
+        <div class="floating-element" style="left: 55%; animation-delay: 20s;">🔬</div>
+        <div class="floating-element" style="left: 65%; animation-delay: 24s;">⚕️</div>
+        <div class="floating-element" style="left: 75%; animation-delay: 28s;">🧪</div>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1>MediPredict AI</h1>
+            <p>Advanced 3D Disease Prediction & Medicine Recommendation System</p>
+        </div>
+
+        <div class="disclaimer">
+            <h3>⚠️ Medical Disclaimer</h3>
+            <p>This is a demo system for educational purposes only. Always consult qualified healthcare professionals for medical advice. Do not use this for actual medical decisions.</p>
+        </div>
+
+        <div class="prediction-card">
+            <div class="symptoms-section">
+                <h3>🔍 Select Your Symptoms</h3>
+                <div class="symptoms-grid" id="symptomsGrid">
+                    <!-- Symptoms will be populated here -->
+                </div>
+            </div>
+
+            <div class="additional-info">
+                <div class="input-group">
+                    <label for="age">Age</label>
+                    <input type="number" id="age" placeholder="Enter your age" min="1" max="120">
+                </div>
+               
+                <div class="input-group">
+                    <label for="gender">Gender</label>
+                    <select id="gender">
+                        <option value="">Select gender</option>
+                        <option value="male">Male</option>
+                        <option value="female">Female</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+               
+                <div class="input-group">
+                    <label for="duration">Symptom Duration</label>
+                    <select id="duration">
+                        <option value="">Select duration</option>
+                        <option value="1-2 days">1-2 days</option>
+                        <option value="3-7 days">3-7 days</option>
+                        <option value="1-2 weeks">1-2 weeks</option>
+                        <option value="2-4 weeks">2-4 weeks</option>
+                        <option value="1+ months">1+ months</option>
+                    </select>
+                </div>
+               
+                <div class="input-group">
+                    <label for="severity">Symptom Severity</label>
+                    <select id="severity">
+                        <option value="">Select severity</option>
+                        <option value="mild">Mild</option>
+                        <option value="moderate">Moderate</option>
+                        <option value="severe">Severe</option>
+                    </select>
+                </div>
+            </div>
+
+            <button class="predict-btn" onclick="predictDisease()">
+                🔬 Predict Disease & Medicines
+            </button>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                AI is analyzing symptoms and predicting diseases...
+            </div>
+
+            <div class="results-section" id="results">
+                <h2 style="color: white; text-align: center; margin-bottom: 30px; font-size: 2rem;">🎯 Disease Predictions & Medicine Recommendations</h2>
+                <div class="disease-predictions" id="diseasePredictions">
+                    <!-- Results will be populated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Common symptoms database
+        const symptoms = [
+            'Fever', 'Headache', 'Cough', 'Sore Throat', 'Runny Nose',
+            'Body Aches', 'Fatigue', 'Nausea', 'Vomiting', 'Diarrhea',
+            'Abdominal Pain', 'Chest Pain', 'Shortness of Breath', 'Dizziness',
+            'Skin Rash', 'Joint Pain', 'Back Pain', 'Loss of Appetite',
+            'Chills', 'Sweating', 'Constipation', 'Bloating', 'Heartburn',
+            'Difficulty Sleeping', 'Anxiety', 'Depression', 'Memory Problems',
+            'Blurred Vision', 'Ear Pain', 'Tooth Pain'
+        ];
+
+        // Disease database with symptoms and medicines
+        const diseaseDatabase = {
+            'Common Cold': {
+                symptoms: ['runny nose', 'sore throat', 'cough', 'headache', 'body aches'],
+                medicines: ['Paracetamol 500mg', 'Cetirizine 10mg', 'Dextromethorphan syrup', 'Vitamin C tablets', 'Throat lozenges'],
+                baseProb: 25
+            },
+            'Influenza (Flu)': {
+                symptoms: ['fever', 'body aches', 'fatigue', 'headache', 'cough', 'chills'],
+                medicines: ['Oseltamivir 75mg', 'Paracetamol 500mg', 'Ibuprofen 400mg', 'Plenty of fluids', 'Rest'],
+                baseProb: 20
+            },
+            'Gastroenteritis': {
+                symptoms: ['nausea', 'vomiting', 'diarrhea', 'abdominal pain', 'fever', 'fatigue'],
+                medicines: ['ORS packets', 'Loperamide 2mg', 'Probiotics', 'Ondansetron 4mg', 'Electrolyte solutions'],
+                baseProb: 18
+            },
+            'Migraine': {
+                symptoms: ['headache', 'nausea', 'blurred vision', 'dizziness', 'fatigue'],
+                medicines: ['Sumatriptan 50mg', 'Ibuprofen 600mg', 'Metoclopramide 10mg', 'Rest in dark room', 'Cold compress'],
+                baseProb: 15
+            },
+            'Hypertension': {
+                symptoms: ['headache', 'dizziness', 'chest pain', 'shortness of breath', 'fatigue'],
+                medicines: ['Amlodipine 5mg', 'Lisinopril 10mg', 'Low sodium diet', 'Regular exercise', 'Stress management'],
+                baseProb: 12
+            },
+            'Anxiety Disorder': {
+                symptoms: ['anxiety', 'difficulty sleeping', 'fatigue', 'headache', 'sweating'],
+                medicines: ['Alprazolam 0.25mg', 'Sertraline 50mg', 'Meditation', 'Breathing exercises', 'Counseling'],
+                baseProb: 14
+            },
+            'Acid Reflux (GERD)': {
+                symptoms: ['heartburn', 'chest pain', 'nausea', 'bloating', 'sore throat'],
+                medicines: ['Omeprazole 20mg', 'Ranitidine 150mg', 'Antacids', 'Dietary changes', 'Avoid spicy foods'],
+                baseProb: 16
+            },
+            'Allergic Rhinitis': {
+                symptoms: ['runny nose', 'headache', 'fatigue', 'ear pain', 'sore throat'],
+                medicines: ['Loratadine 10mg', 'Nasal decongestant spray', 'Montelukast 10mg', 'Avoid allergens', 'Saline nasal rinse'],
+                baseProb: 13
+            }
+        };
+
+        // Initialize symptoms grid
+        function initializeSymptoms() {
+            const symptomsGrid = document.getElementById('symptomsGrid');
+            symptoms.forEach(symptom => {
+                const symptomDiv = document.createElement('div');
+                symptomDiv.className = 'symptom-checkbox';
+                symptomDiv.innerHTML = `
+                    <label>
+                        <input type="checkbox" value="${symptom.toLowerCase()}" onchange="toggleSymptom(this)">
+                        ${symptom}
+                    </label>
+                `;
+                symptomsGrid.appendChild(symptomDiv);
+            });
+        }
+
+        function toggleSymptom(checkbox) {
+            const parent = checkbox.closest('.symptom-checkbox');
+            if (checkbox.checked) {
+                parent.classList.add('selected');
+            } else {
+                parent.classList.remove('selected');
+            }
+        }
+
+        function predictDisease() {
+            const selectedSymptoms = Array.from(document.querySelectorAll('input[type="checkbox"]:checked'))
+                .map(cb => cb.value);
+            const age = parseInt(document.getElementById('age').value);
+            const gender = document.getElementById('gender').value;
+            const duration = document.getElementById('duration').value;
+            const severity = document.getElementById('severity').value;
+
+            if (selectedSymptoms.length === 0 || !age || !gender || !duration || !severity) {
+                alert('Please select symptoms and fill in all fields for accurate prediction!');
+                return;
+            }
+
+            // Show loading
+            document.getElementById('loading').classList.add('show');
+            document.getElementById('results').classList.remove('show');
+
+            // Simulate AI processing
+            setTimeout(() => {
+                const predictions = calculateDiseaseProbabilities(selectedSymptoms, age, gender, duration, severity);
+                displayPredictions(predictions);
+               
+                document.getElementById('loading').classList.remove('show');
+                document.getElementById('results').classList.add('show');
+            }, 3000);
+        }
+
+        function calculateDiseaseProbabilities(selectedSymptoms, age, gender, duration, severity) {
+            const predictions = [];
+
+            Object.entries(diseaseDatabase).forEach(([disease, data]) => {
+                let probability = data.baseProb;
+               
+                // Calculate symptom match
+                const matchingSymptoms = data.symptoms.filter(symptom =>
+                    selectedSymptoms.includes(symptom)
+                );
+               
+                // Boost probability based on symptom matches
+                probability += (matchingSymptoms.length / data.symptoms.length) * 40;
+               
+                // Age adjustments
+                if (disease === 'Hypertension' && age > 40) probability += 15;
+                if (disease === 'Common Cold' && age < 18) probability += 10;
+                if (disease === 'Migraine' && age >= 20 && age <= 50) probability += 10;
+               
+                // Duration adjustments
+                if (duration === '1-2 days' && (disease === 'Common Cold' || disease === 'Gastroenteritis')) {
+                    probability += 10;
+                }
+                if (duration === '1+ months' && disease === 'Hypertension') probability += 15;
+               
+                // Severity adjustments
+                if (severity === 'severe') probability += 8;
+                if (severity === 'mild') probability -= 5;
+               
+                // Ensure probability is reasonable
+                probability = Math.max(5, Math.min(95, probability));
+               
+                if (matchingSymptoms.length > 0) {
+                    predictions.push({
+                        disease: disease,
+                        probability: Math.round(probability),
+                        medicines: data.medicines,
+                        matchingSymptoms: matchingSymptoms.length
+                    });
+                }
+            });
+
+            // Sort by probability and return top 4
+            return predictions
+                .sort((a, b) => b.probability - a.probability)
+                .slice(0, 4);
+        }
+
+        function displayPredictions(predictions) {
+            const container = document.getElementById('diseasePredictions');
+            container.innerHTML = '';
+
+            if (predictions.length === 0) {
+                container.innerHTML = '<p style="color: white; text-align: center; font-size: 1.2rem;">No matching diseases found. Please consult a healthcare professional.</p>';
+                return;
+            }
+
+            predictions.forEach((prediction, index) => {
+                const diseaseCard = document.createElement('div');
+                diseaseCard.className = 'disease-card';
+                diseaseCard.style.animationDelay = `${index * 0.2}s`;
+               
+                diseaseCard.innerHTML = `
+                    <div class="disease-name">${prediction.disease}</div>
+                    <div class="probability">${prediction.probability}%</div>
+                    <div class="medicine-section">
+                        <h4>💊 Recommended Medicines/Treatment</h4>
+                        <ul class="medicine-list">
+                            ${prediction.medicines.map(medicine => `<li>${medicine}</li>`).join('')}
+                        </ul>
+                    </div>
+                `;
+               
+                container.appendChild(diseaseCard);
+            });
+        }
+
+        // Add interactive 3D effects on mouse move
+        document.addEventListener('mousemove', (e) => {
+            const cards = document.querySelectorAll('.prediction-card');
+            const mouseX = e.clientX / window.innerWidth;
+            const mouseY = e.clientY / window.innerHeight;
+           
+            cards.forEach(card => {
+                const rotateX = (mouseY - 0.5) * 12;
+                const rotateY = (mouseX - 0.5) * -12;
+               
+                if (!card.matches(':hover')) {
+                    card.style.transform = `rotateX(${8 + rotateX}deg) rotateY(${-8 + rotateY}deg)`;
+                }
+            });
+        });
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeSymptoms();
+            document.getElementById('results').classList.add('show');
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9830a73ea43254a9',t:'MTc1ODUzMjA2MC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
